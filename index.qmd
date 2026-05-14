@@ -1,0 +1,132 @@
+---
+title: "Series y Peliculas de HBO"
+format: html
+editor: visual
+execute: 
+  echo: false
+---
+
+# Información del conjunto de datos
+
+# Nombre: HBO Max TV Shows and Movies
+
+# Fuente: https://www.kaggle.com/datasets/victorsoeiro/hbo-max-tv-shows-and-movies?select=titles.csv
+
+# Filas: 3294 Columnas: 15
+
+# Descripción: This data set was created to list all shows available on HBO Max streaming, and analyze the data to find interesting facts. This data was acquired in May 2022 containing data available in the United States.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+library(tidyverse)
+library(DT)
+library(plotly)
+```
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| code-fold: false
+#| results: false
+
+
+ # Carga de datos
+datos <- read_csv("titles.csv")
+
+# Cantidad de filas y columnas
+dim(datos)
+
+# Ver nombres de columnas
+names(datos)
+```
+
+# Tabla interactiva
+
+```{r}
+datatable(
+  datos[, c(
+    "title",
+    "type",
+    "genres",
+    "release_year",
+    "imdb_score"
+  )],
+  options = list(
+    pageLength = 10
+  ),
+  caption = " TV seires y Peliculas con mejor score de IMBD"
+)
+```
+
+# Grafico 1: Cantidad por tipo
+
+```{r}
+grafico1 <- datos %>%
+  count(type) %>%
+  ggplot(aes(x = type,
+             y = n,
+             fill = type)) +
+  geom_col() +
+  labs(
+    title = "Cantidad de contenido por tipo",
+    x = "Tipo",
+    y = "Cantidad"
+  )
+
+ggplotly(grafico1)
+```
+
+# Gráfico 2 — Distribución por año
+
+```{r}
+datos$release_year <- as.numeric(datos$release_year)
+
+grafico2 <- ggplot(
+ datos,
+ aes(
+   x=release_year
+ )
+)+
+geom_histogram(
+ bins=20,
+ fill="blue",
+ color="white"
+)+
+labs(
+ title="Distribución por año",
+ x="Año",
+ y="Frecuencia"
+)
+
+ggplotly(grafico2)
+```
+
+```{r}
+# Operación con dplyr
+generos <- datos %>%
+ filter(!is.na(genres)) %>%
+ count(genres,
+       sort=TRUE) %>%
+ slice_head(n=10)
+```
+
+# Gráfico 3 — Promedio de streams por artista
+
+```{r}
+grafico3 <- ggplot(generos,
+                   aes(x = reorder(genres, n),
+                       y = n,
+                       fill = n)) +
+  geom_col(fill = "purple") +
+  coord_flip() +
+  labs(
+    title = "Top 10 géneros más comunes",
+    x = "Género",
+    y = "Cantidad"
+  )
+
+ggplotly(grafico3)
+```
